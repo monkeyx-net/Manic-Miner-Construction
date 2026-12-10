@@ -1,9 +1,10 @@
 # Manic Miner Construction Kit — Changelog
 
 ---
+
 ## Changelog
 
-### Unreleased
+### v0.0.9 (2026-12-10)
 
 #### Display & Sound
 
@@ -14,7 +15,7 @@
 
 #### Levels
 
-- **41 new levels: Deeper and Down** — levels 21–61 are the extra caverns from the Sam Coupé version (*The Deeper Caverns* and *Down, Down, Deeper and Down*), imported from Byron's ZX Spectrum 128K conversion, *Manic Miner: Deeper and Down 128K v1.1*, built with JSWED 2.3.7 (JSW64). Graphics are 2× upscaled (Scale2x) from the Spectrum originals. The campaign is now 61 levels; victory follows level 61, *Up Up and Away*.
+- **41 new levels: Deeper and Down** — levels 21–61 are the extra caverns from the Sam Coupé version (_The Deeper Caverns_ and _Down, Down, Deeper and Down_), imported from Byron's ZX Spectrum 128K conversion, _Manic Miner: Deeper and Down 128K v1.1_, built with JSWED 2.3.7 (JSW64). Graphics are 2× upscaled (Scale2x) from the Spectrum originals. The campaign is now 61 levels; victory follows level 61, _Up Up and Away_.
 
 #### Game
 
