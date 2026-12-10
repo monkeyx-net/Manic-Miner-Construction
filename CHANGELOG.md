@@ -4,6 +4,12 @@
 
 ## Changelog
 
+### v0.0.10 (2026-12-10)
+
+#### Sound
+
+- **Clearer music on small speakers** — the title and in-game tunes play an octave higher and about 6 dB louder, level with the sound effects. Before, most notes sat below what handheld speakers can reproduce, so the music sounded muffled.
+
 ### v0.0.9 (2026-12-10)
 
 #### Display & Sound
