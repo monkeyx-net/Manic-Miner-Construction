@@ -3,6 +3,13 @@
 ---
 ## Changelog
 
+### Unreleased
+
+#### Display & Sound
+
+- **Better fit on square and odd-sized screens** — when whole-number scaling would leave much of the screen empty (e.g. only 2× on a 720×720 handheld such as the RGB30), the picture fills the largest 4:3 area instead (720×540 there). It is drawn one scale up and shrunk smoothly, so every pixel stays the same size. Screens where a whole-number scale already fits well are unchanged.
+- **Music audible on single-speaker devices** — the music's right channel was the left channel inverted, so the two cancelled out when mixed down to one speaker. Both channels now carry the same signal.
+
 ### v0.0.8 (2026-10-29)
 
 #### Levels

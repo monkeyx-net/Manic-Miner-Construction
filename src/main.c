@@ -30,6 +30,7 @@ static SDL_Renderer         *sdl_renderer;
 static SDL_Texture          *sdl_texture, *sdl_target;
 static SDL_Surface          *sdl_surface;
 static SDL_Rect             sdl_viewport;
+static SDL_Rect             sdl_target_rect;
 
 static const Uint8          *key_state;
 static SDL_GameController   *controller = NULL;
@@ -56,34 +57,36 @@ static const char          *screenshot_path = NULL;
 static int                  screenshot_frames = 0;
 static int                  no_sticks      = 0;
 
-// Fits the integer-scaled viewport into a w×h window and recreates the render target to match.
-static void set_viewport(int w, int h) {
-    int mul = video_viewport(w, h, &sdl_viewport.x, &sdl_viewport.y,
-                                   &sdl_viewport.w, &sdl_viewport.h);
+// Fits the viewport into the renderer's output and recreates the render target to match. The frame
+// is drawn into the target at a whole-number scale, then copied to the viewport: 1:1 when that scale
+// fits, otherwise shrunk with smooth filtering so every pixel stays the same size.
+static void set_viewport(void) {
+    int w, h, mul;
+    SDL_GetRendererOutputSize(sdl_renderer, &w, &h);
+    mul = video_viewport(w, h, &sdl_viewport.x, &sdl_viewport.y,
+                               &sdl_viewport.w, &sdl_viewport.h);
+    sdl_target_rect = (SDL_Rect){ 0, 0, WIDTH * mul, HEIGHT * mul };
     if (sdl_target) SDL_DestroyTexture(sdl_target);
     sdl_target = SDL_CreateTexture(sdl_renderer, SDL_PIXELFORMAT_ARGB8888,
                                   SDL_TEXTUREACCESS_TARGET, WIDTH * mul, HEIGHT * mul);
+    if (sdl_target)
+        SDL_SetTextureScaleMode(sdl_target, sdl_viewport.w == WIDTH * mul ? SDL_ScaleModeNearest
+                                                                         : SDL_ScaleModeLinear);
 }
 
 // Switches between fullscreen-desktop and windowed mode, recreating the scaled render target texture.
 static void apply_display_mode(int fullscreen) {
-    SDL_DisplayMode dm;
-    int w, h;
-
     is_fullscreen = fullscreen;
 
     if (fullscreen) {
         SDL_SetWindowFullscreen(sdlWindow, SDL_WINDOW_FULLSCREEN_DESKTOP);
-        SDL_GetDesktopDisplayMode(0, &dm);
-        w = dm.w;  h = dm.h;
     } else {
         SDL_SetWindowFullscreen(sdlWindow, 0);
-        w = WIDTH * window_scale;  h = HEIGHT * window_scale;
-        SDL_SetWindowSize(sdlWindow, w, h);
+        SDL_SetWindowSize(sdlWindow, WIDTH * window_scale, HEIGHT * window_scale);
         SDL_SetWindowPosition(sdlWindow, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
     }
 
-    set_viewport(w, h);
+    set_viewport();
 }
 
 int                         game_input;
@@ -182,7 +185,7 @@ static int system_get_event() {
 
     if (event.type == SDL_WINDOWEVENT &&
         event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
-        set_viewport(event.window.data1, event.window.data2);
+        set_viewport();
         return 1;
     }
 
@@ -422,22 +425,22 @@ static void main_loop_iteration(void) {
         SDL_Delay(1);
     }
 
-    SDL_SetRenderDrawColor(sdl_renderer, sys_border->r, sys_border->g, sys_border->b, 0xff);
-    SDL_RenderClear(sdl_renderer);
-
+    SDL_SetRenderTarget(sdl_renderer, sdl_target);
     if (game_is_on_screen()) {
-        hires_render(sdl_renderer, sdl_texture, &sdl_viewport);
+        hires_render(sdl_renderer, sdl_texture, &sdl_target_rect);
     } else {
-        SDL_SetRenderTarget(sdl_renderer, sdl_target);
         SDL_RenderCopy(sdl_renderer, sdl_texture, NULL, NULL);
-        SDL_SetRenderTarget(sdl_renderer, NULL);
-        SDL_RenderCopy(sdl_renderer, sdl_target, NULL, &sdl_viewport);
         if (title_miner_active())
-            hires_draw_title_miner(sdl_renderer, &sdl_viewport);
+            hires_draw_title_miner(sdl_renderer, &sdl_target_rect);
     }
 
     if (game_config_show_fps)
-        hires_draw_fps_overlay(sdl_renderer, &sdl_viewport);
+        hires_draw_fps_overlay(sdl_renderer, &sdl_target_rect);
+    SDL_SetRenderTarget(sdl_renderer, NULL);
+
+    SDL_SetRenderDrawColor(sdl_renderer, sys_border->r, sys_border->g, sys_border->b, 0xff);
+    SDL_RenderClear(sdl_renderer);
+    SDL_RenderCopy(sdl_renderer, sdl_target, NULL, &sdl_viewport);
 
     SDL_RenderPresent(sdl_renderer);
 }
@@ -523,7 +526,7 @@ int main(int argc, char *argv[]) {
     sdl_renderer = SDL_CreateRenderer(sdlWindow, -1, SDL_RENDERER_TARGETTEXTURE | SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
-    set_viewport(win_w, win_h);
+    set_viewport();
     sdl_texture = SDL_CreateTexture(sdl_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
 
     IMG_Init(IMG_INIT_PNG);

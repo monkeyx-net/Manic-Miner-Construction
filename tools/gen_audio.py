@@ -369,7 +369,7 @@ def render_music_wav(path, events, total_ticks, n_channels):
                 st, fi = active.pop(ch)
                 segments.append((st, tick, fi))
 
-    # Render each segment as a square wave, alternating L/R phase (pseudo-stereo)
+    # Render each segment as a square wave, same signal on L and R so a mono mix-down does not cancel
     for (st, et, fi) in segments:
         freq     = FREQ_BASE * (2 ** (fi / 12.0))
         inc      = freq / SAMPLERATE
@@ -379,7 +379,7 @@ def render_music_wav(path, events, total_ticks, n_channels):
         for s in range(s_start, s_end):
             val = MUSIC_VOL if phase < 0.5 else -MUSIC_VOL
             left[s]  += val
-            right[s] -= val   # anti-phase for width (matches C channel panning)
+            right[s] += val
             phase += inc
             if phase >= 1.0:
                 phase -= 1.0

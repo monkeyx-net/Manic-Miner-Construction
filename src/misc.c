@@ -45,14 +45,27 @@ int sprite_pixels(int pos, const u16 *line, int mirror, int pixel[16 * 16]) {
     return count;
 }
 
+// Places the picture in a width×height screen and returns the scale to draw it at. A whole-number
+// scale is used when it fills the screen well; otherwise (e.g. 720×720 gives only 2×) the picture
+// fills the largest 4:3 area and is drawn one scale up, to be shrunk smoothly into that area.
 int video_viewport(int width, int height, int *x, int *y, int *w, int *h) {
     int multiply = 1;
+    int fit_w, fit_h;
 
     while ((multiply + 1) * WIDTH <= width && (multiply + 1) * HEIGHT <= height)
         multiply++;
 
-    *w = WIDTH * multiply;
-    *h = HEIGHT * multiply;
+    fit_w = width < height * WIDTH / HEIGHT ? width : height * WIDTH / HEIGHT;
+    fit_h = fit_w * HEIGHT / WIDTH;
+
+    if (WIDTH * multiply >= fit_w * 85 / 100) {
+        *w = WIDTH * multiply;
+        *h = HEIGHT * multiply;
+    } else {
+        *w = fit_w;
+        *h = fit_h;
+        multiply++;
+    }
     *x = (width - *w) / 2;
     *y = (height - *h) / 2;
 
