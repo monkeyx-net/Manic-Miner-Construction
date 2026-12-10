@@ -351,8 +351,8 @@ def parse_score(score):
 
 
 def render_music_wav(path, events, total_ticks, n_channels):
-    FREQ_BASE  = 8.175          # Hz at freq-table index 0
-    MUSIC_VOL  = 0.08           # per-channel volume (matches C MUSICVOLUME)
+    FREQ_BASE  = 16.35          # Hz at freq-table index 0; an octave up so small speakers carry it
+    MUSIC_VOL  = 0.16           # per-channel volume; 5 voices peak at 0.8, level with the sound effects
     n_samples  = int((total_ticks + 60) / 60.0 * SAMPLERATE)  # +1s tail
 
     left  = [0.0] * n_samples
