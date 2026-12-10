@@ -61,7 +61,7 @@ jobs:
             arch: x64
           - os: ubuntu-22.04-arm
             arch: arm64
-          - os: macos-15
+          - os: macos-latest
             arch: arm64
     steps:
       - uses: actions/checkout@v4
