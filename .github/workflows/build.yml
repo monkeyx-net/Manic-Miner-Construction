@@ -12,7 +12,6 @@ env:
 
 # ─────────────────────────────────────────────────────────────────────────────
 jobs:
-
   # ---------------------------------------------------------------------------
   # 0. Read version from CHANGELOG.md; skip everything if already released
   # ---------------------------------------------------------------------------
@@ -20,9 +19,9 @@ jobs:
     name: Read version
     runs-on: ubuntu-latest
     outputs:
-      tag:     ${{ steps.read.outputs.tag }}
+      tag: ${{ steps.read.outputs.tag }}
       version: ${{ steps.read.outputs.version }}
-      exists:  ${{ steps.read.outputs.exists }}
+      exists: ${{ steps.read.outputs.exists }}
     steps:
       - uses: actions/checkout@v4
 
@@ -62,7 +61,7 @@ jobs:
             arch: x64
           - os: ubuntu-22.04-arm
             arch: arm64
-          - os: macos-latest
+          - os: macos-15
             arch: arm64
     steps:
       - uses: actions/checkout@v4
